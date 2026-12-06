@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, MessageCircle, Phone, X } from "lucide-react";
-import { KAKAO_CHANNEL_URL, PHONE_DISPLAY, PHONE_HREF } from "@/lib/contact";
+import { Check, MessageCircle, X } from "lucide-react";
+import { KAKAO_CHANNEL_URL } from "@/lib/contact";
 
 // 홈 공지 팝업. 공지를 바꿀 때는 NOTICE 묶음과 STORAGE_KEY만 고치면 된다.
 // STORAGE_KEY를 바꾸면 예전 공지에서 "오늘 하루 보지 않기"를 누른 분에게도 새 공지가 보인다.
@@ -10,17 +10,11 @@ const STORAGE_KEY = "popup_notice_2026_12_mon_wed_full";
 const SESSION_KEY = `${STORAGE_KEY}_closed`;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
+// 글은 최소로: 제목과 캐릭터를 나란히 두고, 가능한 요일만 작은 표시로 덧붙인다
 const NOTICE = {
   titleLines: ["월·수요일 정기청소", "일정 마감 안내"],
-  // 굵게 보여줄 첫 문장
-  lead: "현재 월요일과 수요일 정기청소 일정이 모두 마감되었습니다.",
-  // PC에서는 문장마다 줄을 나누고, 휴대폰에서는 한 문단으로 이어 쓴다
-  body: [
-    "새로운 정기청소 문의는 다른 요일로 안내해 드리고 있습니다.",
-    "희망하시는 지역과 청소 주기를 알려주시면 가능한 일정을 확인해 드리겠습니다. 감사합니다.",
-  ],
-  // 마감 소식만 보고 문의를 포기하지 않도록, 가능한 요일을 체크 표시로 한 줄 더 보여준다
-  highlight: "화·목·금요일 정기청소는 상담 가능합니다.",
+  // 마감 소식만 보고 문의를 포기하지 않도록 가능한 요일을 함께 보여준다
+  available: "화·목·금요일 가능",
   cta: "카톡으로 일정 문의",
 };
 
@@ -157,7 +151,8 @@ export default function PopupNotice() {
             </button>
 
             <div className="px-6 pb-6 pt-3 md:px-9 md:pb-7 md:pt-8">
-              <div className="flex items-end justify-between gap-3">
+              {/* 제목과 캐릭터를 나란히 */}
+              <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[11px] font-extrabold uppercase tracking-[0.28em] text-[#3155A4] md:text-[12px]">
                     Notice
@@ -170,59 +165,34 @@ export default function PopupNotice() {
                     <br />
                     {NOTICE.titleLines[1]}
                   </h2>
+                  <p
+                    id="notice-desc"
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#eaf1ff] px-3 py-1.5 text-[14px] font-bold text-[#1e3a78] md:text-[15px]"
+                  >
+                    <Check className="h-4 w-4 shrink-0" strokeWidth={3} aria-hidden="true" />
+                    {NOTICE.available}
+                  </p>
                 </div>
                 <img
                   src="/images/opt/character-wife-160.webp"
                   srcSet="/images/opt/character-wife-160.webp 160w, /images/opt/character-wife-320.webp 320w"
-                  sizes="(min-width: 768px) 104px, 76px"
+                  sizes="(min-width: 768px) 124px, 92px"
                   alt=""
                   aria-hidden="true"
                   width={160}
                   height={161}
-                  className="h-auto w-[76px] shrink-0 md:mr-6 md:w-[104px]"
+                  className="h-auto w-[92px] shrink-0 md:mr-4 md:w-[124px]"
                 />
-              </div>
-
-              <div id="notice-desc" className="mt-4 break-keep text-[15px] leading-[1.7] md:text-[16px]">
-                <p className="font-bold text-[#16213a]">{NOTICE.lead}</p>
-                <p className="mt-1.5 text-[#454f66]">
-                  {NOTICE.body.map((sentence, index) => (
-                    <span key={sentence} className={index > 0 ? "md:mt-1.5 md:block" : "md:block"}>
-                      {index > 0 && <span className="md:hidden"> </span>}
-                      {sentence}
-                    </span>
-                  ))}
-                </p>
-              </div>
-
-              <div className="mt-4 flex items-center gap-3 rounded-2xl border border-[#d9e6fa] bg-[#f3f7ff] px-4 py-3 md:px-5">
-                <span
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3155A4] text-white"
-                  aria-hidden="true"
-                >
-                  <Check className="h-4 w-4" strokeWidth={3} />
-                </span>
-                <span className="min-w-0 break-keep text-[15px] font-bold leading-[1.45] text-[#16213a] md:text-[16px]">
-                  {NOTICE.highlight}
-                </span>
               </div>
 
               <a
                 href={KAKAO_CHANNEL_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#3155A4] text-[16px] font-bold text-white transition-colors duration-200 hover:bg-[#284a8f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e3a78]"
+                className="mt-6 flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#3155A4] text-[16px] font-bold text-white transition-colors duration-200 hover:bg-[#284a8f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1e3a78]"
               >
                 <MessageCircle className="h-5 w-5" />
                 {NOTICE.cta}
-              </a>
-              <a
-                href={PHONE_HREF}
-                className="mx-auto mt-3 flex w-fit items-center justify-center gap-1.5 rounded-lg px-2 py-1 text-[14px] font-semibold text-[#56607a] transition-colors hover:text-[#16213a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#1e3a78]"
-              >
-                <Phone className="h-4 w-4" />
-                전화 문의
-                <span className="font-extrabold tabular-nums text-[#16213a]">{PHONE_DISPLAY}</span>
               </a>
             </div>
 
