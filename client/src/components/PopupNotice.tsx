@@ -12,10 +12,10 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 const NOTICE = {
   titleLines: ["월·수요일 정기청소", "일정 마감 안내"],
-  // 긴 문장 대신 요일별 상태를 두 줄로 보여준다 (마감 / 상담 가능)
+  // 긴 문장 대신 요일별 상태를 두 줄로 보여준다 (마감 / 가능)
   status: [
-    { label: "월요일 · 수요일", state: "마감", open: false },
-    { label: "다른 요일", state: "상담 가능", open: true },
+    { label: "월 · 수요일", state: "마감", open: false },
+    { label: "화 · 목 · 금요일", state: "가능", open: true },
   ],
   description: "희망하시는 지역과 청소 주기를 알려주시면 가능한 일정을 확인해 드리겠습니다. 감사합니다.",
   cta: "카톡으로 일정 문의",
