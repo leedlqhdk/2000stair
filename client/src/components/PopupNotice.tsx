@@ -12,12 +12,15 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 const NOTICE = {
   titleLines: ["월·수요일 정기청소", "일정 마감 안내"],
-  // 긴 문장 대신 요일별 상태를 두 줄로 보여준다 (마감 / 가능)
-  status: [
-    { label: "월 · 수요일", state: "마감", open: false },
-    { label: "화 · 목 · 금요일", state: "가능", open: true },
+  // 굵게 보여줄 첫 문장
+  lead: "현재 월요일과 수요일 정기청소 일정이 모두 마감되었습니다.",
+  // PC에서는 문장마다 줄을 나누고, 휴대폰에서는 한 문단으로 이어 쓴다
+  body: [
+    "새로운 정기청소 문의는 다른 요일로 안내해 드리고 있습니다.",
+    "희망하시는 지역과 청소 주기를 알려주시면 가능한 일정을 확인해 드리겠습니다. 감사합니다.",
   ],
-  description: "희망하시는 지역과 청소 주기를 알려주시면 가능한 일정을 확인해 드리겠습니다. 감사합니다.",
+  // 마감 소식만 보고 문의를 포기하지 않도록, 가능한 요일을 체크 표시로 한 줄 더 보여준다
+  highlight: "화·목·금요일 정기청소는 상담 가능합니다.",
   cta: "카톡으로 일정 문의",
 };
 
@@ -180,40 +183,29 @@ export default function PopupNotice() {
                 />
               </div>
 
-              {/* 요일별 접수 상태: 마감은 회색, 가능은 파란색으로 한눈에 */}
-              <ul className="mt-5 overflow-hidden rounded-2xl border border-[#dfe5f0]" aria-label="요일별 정기청소 접수 상태">
-                {NOTICE.status.map((row, index) => (
-                  <li
-                    key={row.label}
-                    className={`flex items-center gap-3 px-4 py-3.5 md:px-5 md:py-4 ${index > 0 ? "border-t border-[#dfe5f0]" : ""} ${
-                      row.open ? "bg-[#f3f7ff]" : "bg-[#f7f8fb]"
-                    }`}
-                  >
-                    <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-                        row.open ? "bg-[#3155A4] text-white" : "bg-[#d9dee8] text-[#56607a]"
-                      }`}
-                      aria-hidden="true"
-                    >
-                      {row.open ? <Check className="h-4 w-4" strokeWidth={3} /> : <X className="h-4 w-4" strokeWidth={3} />}
+              <div id="notice-desc" className="mt-4 break-keep text-[15px] leading-[1.7] md:text-[16px]">
+                <p className="font-bold text-[#16213a]">{NOTICE.lead}</p>
+                <p className="mt-1.5 text-[#454f66]">
+                  {NOTICE.body.map((sentence, index) => (
+                    <span key={sentence} className={index > 0 ? "md:mt-1.5 md:block" : "md:block"}>
+                      {index > 0 && <span className="md:hidden"> </span>}
+                      {sentence}
                     </span>
-                    <span className={`min-w-0 flex-1 text-[16px] font-bold md:text-[17px] ${row.open ? "text-[#16213a]" : "text-[#56607a]"}`}>
-                      {row.label}
-                    </span>
-                    <span
-                      className={`shrink-0 rounded-full px-3 py-1 text-[14px] font-bold ${
-                        row.open ? "bg-[#3155A4] text-white" : "bg-[#e6e9f0] text-[#56607a]"
-                      }`}
-                    >
-                      {row.state}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+                  ))}
+                </p>
+              </div>
 
-              <p id="notice-desc" className="mt-4 break-keep text-[15px] leading-[1.7] text-[#454f66] md:text-[16px]">
-                {NOTICE.description}
-              </p>
+              <div className="mt-4 flex items-center gap-3 rounded-2xl border border-[#d9e6fa] bg-[#f3f7ff] px-4 py-3 md:px-5">
+                <span
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3155A4] text-white"
+                  aria-hidden="true"
+                >
+                  <Check className="h-4 w-4" strokeWidth={3} />
+                </span>
+                <span className="min-w-0 break-keep text-[15px] font-bold leading-[1.45] text-[#16213a] md:text-[16px]">
+                  {NOTICE.highlight}
+                </span>
+              </div>
 
               <a
                 href={KAKAO_CHANNEL_URL}
