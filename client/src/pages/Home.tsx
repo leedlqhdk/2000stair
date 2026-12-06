@@ -15,6 +15,7 @@ import HusbandProfileStats from "@/components/HusbandProfileStats";
 import HomeFinalCta from "@/components/HomeFinalCta";
 import HomeFaq from "@/components/HomeFaq";
 import HomeSectionNavigator from "@/components/HomeSectionNavigator";
+import PopupNotice from "@/components/PopupNotice";
 
 export default function Home() {
   const [intro, setIntro] = useState<"loading" | "reveal" | "done">(() =>
@@ -37,6 +38,9 @@ export default function Home() {
 
       {/* PC 홈은 첫 화면 사진 위로 상단 바를 투명하게 띄운다 */}
       <Navbar overlay />
+
+      {/* 홈 공지 팝업 (월·수요일 정기청소 마감 안내). PC 첫 방문 인트로가 끝난 뒤에 띄운다 */}
+      {intro === "done" && <PopupNotice />}
 
       {intro !== "loading" && (
         <main className="flex-1">
